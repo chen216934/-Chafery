@@ -1,0 +1,32 @@
+# ---- 构建产物 ----
+target/
+build/
+out/
+release/
+*.class
+
+# ---- 打包文件（要发版请用 GitHub Releases）----
+*.jar
+*.zip
+
+# ---- IDE ----
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.project
+.classpath
+nbproject/
+
+# ---- 本地测试服 ----
+run/
+server/
+logs/
+*.log
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+desktop.ini

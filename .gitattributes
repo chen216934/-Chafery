@@ -1,0 +1,14 @@
+# 统一按文本处理，仓库内存 LF，检出时按平台
+* text=auto eol=lf
+
+*.java    text diff=java
+*.md      text
+*.yml     text
+*.xml     text
+*.ps1     text
+LICENSE   text
+
+# 二进制
+*.jar     binary
+*.png     binary
+*.zip     binary

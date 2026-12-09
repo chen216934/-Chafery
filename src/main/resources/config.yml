@@ -1,0 +1,1194 @@
+# ============================================================
+# Chafery 0.1.1 —— 自由锻造（铁砧体系）
+# 改完执行 /chafery reload
+#
+# 【2026-12-05 调整】
+#   · 恶魂之泪(再生) / 糖(迅捷) / 海晶碎片(护盾) / 下界之星(星辉)：生效时长 60 → 30 秒
+#   · 蜜脾(蜜护)：抗性提升拿掉，改成「每 60 秒回 5 颗心，满血不回」
+#   · 下界之星 / 龙息：不再给额外属性槽；属性槽扩容唯一途径 = 玄龙之冠（每人每件只能一次）
+#   · 末影珍珠(闪烁)：受伤闪避 → 命中目标时 25% 概率与目标互换位置（CD 10 秒）
+#   · 龙息(龙威)：100% 凋零 3 秒 → 30% 概率凋零 5 秒
+#   · 粘液球：二段跳 → 彻底免疫摔落伤害
+# ============================================================
+
+# ---- 锤子 ----
+hammer:
+  uses: 50
+  # 材质附加次数：在下面 qualities 各自次数**之上**再叠加
+  #   铁 10 / 金 10 / 钻石 50 / 合金 50（下界合金同合金）
+  # 键是材质档，某把锤子算哪一档看 qualities 里的 material 字段
+  extra-uses:
+    iron: 10
+    gold: 10
+    diamond: 50
+    alloy: 50
+    netherite: 50
+  qualities:
+    0: { name: "§7粗制锤", uses: 30, bonus: -0.10, material: iron }
+    1: { name: "§f锻铁锤", uses: 50, bonus: 0.0, material: iron }
+    2: { name: "§b精钢锤", uses: 80, bonus: 0.08, material: iron }
+    3: { name: "§6宗师锤", uses: 120, bonus: 0.15, material: diamond }
+    4: { name: "§b钻石锤", uses: 200, bonus: 0.18, material: diamond }
+    5: { name: "§8合金锤", uses: 260, bonus: 0.20, material: alloy }
+
+# ---- 铸造 ----
+forge:
+  hit-interval-ms: 500
+  cast-hits: 3
+  cast-base-rate: 0.75
+  rate-drop-per-hit: 0.05
+  shatter-chance: 0.08
+  forged-bonus-damage: 1.0
+  forged-bonus-armor: 1.0
+
+# ---- 修复 ----
+repair:
+  hits: 3
+  restore: 0.30
+  success: 0.80
+  fail-damage: 0.10
+  fail-shatter: 0.10
+  xp-save-levels: 5
+
+# ---- 镀层 ----
+infuse:
+  hits: 2
+  success: 0.75
+  fail-shatter: 0.10
+  flat-bonus: 1.0
+  slots: 3
+  max-slots: 5
+
+# ---- 砧上视觉（服主逐格试出来的，别动）----
+display:
+  x: -0.40
+  y: 0.60
+  z: 0.09
+  yaw: 190.0
+  pose-x: 0.0
+  pose-y: 0.0
+  pose-z: 0.0
+  center-x: -0.77
+  center-z: 0.40
+  pitch: 0.0
+  anvil-yaw-offset: 180.0
+  world-x: 0.0
+  world-y: 0.0
+  world-z: 0.0
+  slots:
+    sword:
+      x: 0.10
+      y: 0.0
+      z: 0.0
+      yaw: 150.0
+      pose-x: 90.0
+      pose-y: 0.0
+      pose-z: 90.0
+      center-x: -0.68
+      center-z: -0.49
+
+# ============================================================
+# 材质档位：同一件"形状"，换个档位就是另一个数值 + 另一个外观
+#   attack-bonus / armor-bonus / toughness-bonus 都加在 gear 里的铁档基准上
+#   move-speed 只有铁扣、合金更重，其它档不扣
+#   extra-durability 就是"额外耐久"那层（1.20.1 改不了原版耐久上限，只能加这层）
+# ============================================================
+tiers:
+  iron:
+    name: 铁
+    material: iron
+    attack-bonus: 0.0
+    armor-bonus: 0.0
+    toughness-bonus: 0.0
+    move-speed: 0.0
+    extra-durability: 50
+
+  gold:
+    name: 金
+    material: gold
+    attack-bonus: 0.0
+    armor-bonus: 0.0
+    toughness-bonus: 0.0
+    move-speed: 0.0
+    extra-durability: 50
+
+  diamond:
+    name: 钻石
+    material: diamond
+    attack-bonus: 2.0
+    armor-bonus: 1.0
+    toughness-bonus: 2.0
+    move-speed: 0.0
+    extra-durability: 200
+
+  alloy:
+    name: 合金
+    material: alloy
+    attack-bonus: 3.0
+    armor-bonus: 2.0
+    toughness-bonus: 2.0
+    move-speed: 0.0
+    extra-durability: 500
+
+  netherite:
+    name: 下界合金
+    material: netherite
+    attack-bonus: 6.0
+    armor-bonus: 5.0
+    toughness-bonus: 4.0
+    move-speed: 0.0
+    extra-durability: 500
+
+
+  copper:
+    name: 铜
+    material: copper
+    attack-bonus: -1.0
+    armor-bonus: -1.0
+    toughness-bonus: 0.0
+    move-speed: 0.00
+    extra-durability: 30
+    forge-rate: -1.00
+  stone:
+    name: 石
+    material: stone
+    attack-bonus: 0.0
+    armor-bonus: 0.0
+    toughness-bonus: 0.0
+    move-speed: -0.02
+    extra-durability: 80
+    forge-rate: 0.15
+  obsidian:
+    name: 黑曜石
+    material: obsidian
+    attack-bonus: 0.0
+    armor-bonus: 3.0
+    toughness-bonus: 3.0
+    move-speed: -0.05
+    extra-durability: 400
+    forge-rate: -1.00
+  slime:
+    name: 粘液
+    material: slime_ball
+    attack-bonus: 0.0
+    armor-bonus: 0.0
+    toughness-bonus: 0.0
+    move-speed: 0.01
+    extra-durability: 100
+    forge-rate: -1.00
+  cactus:
+    name: 仙人掌
+    material: cactus
+    attack-bonus: 1.0
+    armor-bonus: 1.0
+    toughness-bonus: 0.0
+    move-speed: 0.00
+    extra-durability: 60
+    forge-rate: -1.00
+  amethyst:
+    name: 紫晶
+    material: amethyst_shard
+    attack-bonus: 0.0
+    armor-bonus: 2.0
+    toughness-bonus: 1.0
+    move-speed: 0.00
+    extra-durability: 150
+    forge-rate: -1.00
+  blue_ice:
+    name: 蓝冰
+    material: blue_ice
+    attack-bonus: 0.0
+    armor-bonus: 2.0
+    toughness-bonus: 1.0
+    move-speed: 0.00
+    extra-durability: 150
+    forge-rate: -1.00
+  turtle:
+    name: 海龟
+    material: turtle_scute
+    attack-bonus: 0.0
+    armor-bonus: 3.0
+    toughness-bonus: 1.0
+    move-speed: 0.00
+    extra-durability: 250
+    forge-rate: -1.00
+  flame:
+    name: 烈焰
+    material: magma_cream
+    attack-bonus: 1.0
+    armor-bonus: 1.0
+    toughness-bonus: 0.0
+    move-speed: 0.00
+    extra-durability: 120
+    forge-rate: -1.00
+  string:
+    name: 蛛丝
+    material: string
+    attack-bonus: -1.0
+    armor-bonus: -1.0
+    toughness-bonus: 0.0
+    move-speed: 0.03
+    extra-durability: 30
+    forge-rate: -1.00
+# ============================================================
+# 灵材属性（traits）
+#   kind:
+#     potion      周期补药水（interval-seconds 一次、一次 duration-seconds 秒）
+#     totem       致命伤保命一次，触发后才开始 cooldown-seconds 冷却
+#     teleport    受伤 chance 概率闪到附近安全点；没处闪则免伤一次（吃 cooldown）
+#     reflect     受伤 chance 概率把 value 比例的伤害反弹给攻击者
+#     fall_guard  摔落伤害减 value
+#     fire_guard  火焰/岩浆伤害减 value
+#     knockback   挨打时把攻击者推开（value 越大推越远）
+#     mark        攻击时让目标发光 duration-seconds 秒
+#     breath      攻击时 chance 概率给目标挂 effect
+#     rain_bonus  雨天伤害 +value
+#     double_jump 二段跳（value 是跳起来的高度）
+#   加新属性：这里加一段，材料上写 trait: <id>
+# ============================================================
+traits:
+  # ---- 图腾 / 保命 ----
+  undying:
+    name: 不死
+    slot: chest
+    kind: totem
+    cooldown-seconds: 300
+
+  # ---- 常驻型（间隔比时长短，等于一直有）----
+  fire_ward:
+    name: 抗火
+    slot: legs
+    kind: potion
+    effect: FIRE_RESISTANCE
+    interval-seconds: 60
+    duration-seconds: 61
+  water_breath:
+    name: 水息
+    slot: head
+    kind: potion
+    effect: WATER_BREATHING
+    interval-seconds: 60
+    duration-seconds: 61
+  night_eye:
+    name: 夜视
+    slot: head
+    kind: potion
+    effect: NIGHT_VISION
+    interval-seconds: 60
+    duration-seconds: 61
+
+  # ---- 爆发型（一次给 1 分钟，冷却拉长）----
+  regen:
+    name: 再生
+    slot: legs
+    kind: potion
+    effect: REGENERATION
+    interval-seconds: 180
+    duration-seconds: 30
+  feather_fall:
+    name: 缓降
+    slot: feet
+    kind: potion
+    effect: SLOW_FALLING
+    interval-seconds: 180
+    duration-seconds: 60
+  leaping:
+    name: 轻身
+    slot: feet
+    kind: potion
+    effect: JUMP
+    interval-seconds: 180
+    duration-seconds: 60
+    amplifier: 1
+  swift:
+    name: 迅捷
+    slot: feet
+    kind: potion
+    effect: SPEED
+    interval-seconds: 180
+    duration-seconds: 30
+    amplifier: 1
+  aegis:
+    name: 护盾
+    slot: chest
+    kind: potion
+    effect: DAMAGE_RESISTANCE
+    interval-seconds: 180
+    duration-seconds: 30
+  haste:
+    name: 急迫
+    slot: head
+    kind: potion
+    effect: HASTE
+    interval-seconds: 180
+    duration-seconds: 60
+    amplifier: 1
+  phasing:
+    name: 隐匿
+    slot: any
+    kind: potion
+    effect: INVISIBILITY
+    interval-seconds: 180
+    duration-seconds: 10
+  star_light:
+    name: 星辉
+    slot: chest
+    kind: potion
+    effect: ABSORPTION
+    interval-seconds: 180
+    duration-seconds: 30
+    amplifier: 2
+  god_heal:
+    name: 神愈
+    slot: legs
+    kind: potion
+    effect: REGENERATION
+    interval-seconds: 120
+    duration-seconds: 10
+    amplifier: 1
+  tide_breath:
+    name: 潮息
+    slot: head
+    kind: potion
+    effect: WATER_BREATHING
+    interval-seconds: 180
+    duration-seconds: 60
+  void_step:
+    name: 浮空
+    slot: feet
+    kind: potion
+    effect: SLOW_FALLING
+    interval-seconds: 180
+    duration-seconds: 60
+  honey_guard:
+    name: 蜜护
+    slot: chest
+    kind: potion
+    effect: HEALTH_BOOST
+    interval-seconds: 60
+    duration-seconds: 61
+    amplifier: 4
+
+  # ---- 受击型 ----
+  ender_shift:
+    name: 闪烁
+    slot: sword
+    kind: swap
+    chance: 0.25
+    cooldown-seconds: 10
+  chorus_step:
+    name: 虚空闪现
+    slot: feet
+    kind: teleport
+    chance: 0.30
+    distance: 6.0
+    cooldown-seconds: 10
+  crystal_wall:
+    name: 晶壁
+    slot: legs
+    kind: reflect
+    chance: 0.20
+    value: 0.30
+  light_step:
+    name: 轻盈
+    slot: feet
+    kind: fall_guard
+    value: 0.50
+  frost_guard:
+    name: 冰甲
+    slot: chest
+    kind: fire_guard
+    value: 0.30
+  blast_charge:
+    name: 爆冲
+    slot: chest
+    kind: knockback
+    value: 0.9
+
+  # ---- 攻击型 ----
+  glow_mark:
+    name: 标记
+    slot: sword
+    kind: mark
+    duration-seconds: 5
+  dragon_breath:
+    name: 龙威
+    slot: sword
+    kind: breath
+    effect: WITHER
+    duration-seconds: 5
+    chance: 0.30
+  tide_rain:
+    name: 潮涌
+    slot: any
+    kind: rain_bonus
+    value: 0.10
+  # 【2026-12-04】海洋之心：雨天给潮涌能量（就是原版潮涌核心那套加成）
+  tide_conduit:
+    name: 潮涌能量
+    slot: any
+    kind: potion
+    effect: CONDUIT_POWER
+    interval-seconds: 5
+    duration-seconds: 6
+    rain-only: true
+
+  # 【2026-12-05】黑曜石套：爆炸伤害减免
+  blast_guard:
+    name: 抗爆
+    slot: chest
+    kind: blast_guard
+    value: 0.80
+  # 【2026-12-05】腐肉：命中时 50% 再生 I 10 秒 / 50% 饥饿 I 10 秒，60 秒一次
+  rotten:
+    name: 腐化
+    slot: sword
+    kind: gamble
+    effect: REGENERATION
+    effect2: HUNGER
+    good-chance: 0.50
+    duration-seconds: 10
+    cooldown-seconds: 60
+  # ---- 机动 ----
+  # 【2026-12-05】服主要求：粘液球从「二段跳」改成「彻底免疫摔落伤害」（二段跳那套代码已删）
+  slime_jump:
+    name: 落地缓冲
+    slot: feet
+    kind: fall_immunity
+
+  # ---- 【2026-12-09】粘液块：真正的二段跳（空中再按一次空格）----
+  double_jump:
+    name: 二段跳
+    slot: legs
+    kind: double_jump
+
+# ============================================================
+# 材料：普通材料只给数值；灵材（带 trait）额外挂一条属性
+# ============================================================
+materials:
+  iron:
+    name: 铁
+    color: "§7"
+    item: IRON_INGOT
+    heated: true
+    quality: 1
+    repair: true
+    effects:
+      - { type: damage, value: 1.0 }
+      - { type: durability, value: 50 }
+      - { type: move_speed, value: -0.02 }
+  stick:
+    name: 木棍
+    color: "§6"
+    item: STICK
+    heated: false
+    quality: 0
+    effects:
+      - { type: move_speed, value: 0.01 }
+  carbon:
+    name: 煤炭
+    color: "§8"
+    item: COAL
+    heated: false
+    quality: 0
+  gold:
+    name: 金
+    color: "§e"
+    item: GOLD_INGOT
+    heated: true
+    quality: 1
+    effects:
+      - { type: move_speed, value: 0.02 }
+      - { type: toughness, value: 5.0 }
+      - { type: durability, value: 50 }
+  diamond:
+    name: 钻石
+    color: "§b"
+    item: DIAMOND
+    heated: true
+    quality: 3
+    effects:
+      - { type: damage, value: 3.0 }
+      - { type: armor, value: 3.0 }
+      - { type: toughness, value: 3.0 }
+      - { type: durability, value: 200 }
+  netherite:
+    name: 下界合金
+    color: "§8"
+    item: NETHERITE_INGOT
+    heated: true
+    quality: 4
+    effects:
+      - { type: damage, value: 1.0 }
+      - { type: armor, value: 1.0 }
+      - { type: durability, value: 100 }
+  alloy:
+    name: 合金
+    color: "§7"
+    item: NETHERITE_SCRAP
+    heated: true
+    quality: 3
+    effects:
+      - { type: damage, value: 2.0 }
+      - { type: armor, value: 2.0 }
+      - { type: toughness, value: 2.0 }
+      - { type: durability, value: 500 }
+      - { type: move_speed, value: -0.04 }
+  cactus:
+    name: 仙人掌
+    color: "§a"
+    item: CACTUS
+    heated: true
+    quality: 1
+    # 【2026-12-04】服主要求：仙人掌不再提供护甲值和护甲韧性
+    # （不吃镀层"全属性 +1"的保底；本身也没写 armor / toughness）
+    flat-bonus: false
+    effects:
+      - { type: damage, value: 1.0 }
+      - { type: thorns, value: 2.0 }
+  wood:
+    name: 木头
+    color: "§6"
+    item: OAK_PLANKS
+    heated: true
+    quality: 0
+    effects:
+      - { type: move_speed, value: 0.01 }
+      - { type: durability, value: -80 }
+  stone:
+    name: 石头
+    color: "§7"
+    item: COBBLESTONE
+    heated: true
+    quality: 0
+    effects:
+      - { type: durability, value: -50 }
+
+  # ---- 【2026-12-05】新增：为 10 套新装备准备的原料 ----
+  string:
+    name: 线
+    color: "§f"
+    item: STRING
+    heated: false
+    quality: 0
+  obsidian:
+    name: 黑曜石
+    color: "§5"
+    item: OBSIDIAN
+    heated: false
+    quality: 2
+    trait: blast_guard
+  copper:
+    name: 铜锭
+    color: "§6"
+    item: COPPER_INGOT
+    heated: true
+    quality: 1
+
+  # ---- 【2026-12-05】皮革：背包主料 ----
+  leather:
+    name: 皮革
+    color: "§6"
+    item: LEATHER
+    heated: false
+    quality: 0
+  # 【2026-12-05】腐肉 = 灵材「腐化」
+  rotten_flesh:
+    name: 腐肉
+    color: "§4"
+    item: ROTTEN_FLESH
+    heated: false
+    quality: 0
+    trait: rotten
+  # ---- 灵材（带属性）----
+  totem_of_undying:
+    name: 不死图腾
+    color: "§b"
+    item: TOTEM_OF_UNDYING
+    heated: false
+    quality: 3
+    trait: undying
+  magma_cream:
+    name: 岩浆膏
+    color: "§c"
+    item: MAGMA_CREAM
+    heated: false
+    quality: 1
+    trait: fire_ward
+  pufferfish:
+    name: 河豚
+    color: "§e"
+    item: PUFFERFISH
+    heated: false
+    quality: 1
+    trait: water_breath
+  golden_carrot:
+    name: 金胡萝卜
+    color: "§6"
+    item: GOLDEN_CARROT
+    heated: false
+    quality: 1
+    trait: night_eye
+  ghast_tear:
+    name: 恶魂之泪
+    color: "§f"
+    item: GHAST_TEAR
+    heated: false
+    quality: 2
+    trait: regen
+  phantom_membrane:
+    name: 幻翼膜
+    color: "§7"
+    item: PHANTOM_MEMBRANE
+    heated: false
+    quality: 1
+    trait: feather_fall
+  rabbit_foot:
+    name: 兔子脚
+    color: "§6"
+    item: RABBIT_FOOT
+    heated: false
+    quality: 1
+    trait: leaping
+  sugar:
+    name: 糖
+    color: "§f"
+    item: SUGAR
+    heated: false
+    quality: 0
+    trait: swift
+  prismarine_shard:
+    name: 海晶碎片
+    color: "§3"
+    item: PRISMARINE_SHARD
+    heated: false
+    quality: 1
+    trait: aegis
+  blaze_powder:
+    name: 烈焰粉
+    color: "§6"
+    item: BLAZE_POWDER
+    heated: false
+    quality: 1
+    trait: haste
+  ink_sac:
+    name: 墨囊
+    color: "§8"
+    item: INK_SAC
+    heated: false
+    quality: 1
+    trait: phasing
+  enchanted_golden_apple:
+    name: 附魔金苹果
+    color: "§6"
+    item: ENCHANTED_GOLDEN_APPLE
+    heated: false
+    quality: 3
+    trait: god_heal
+  chorus_fruit:
+    name: 紫颂果
+    color: "§5"
+    item: CHORUS_FRUIT
+    heated: false
+    quality: 2
+    trait: chorus_step
+  ender_pearl:
+    name: 末影珍珠
+    color: "§5"
+    item: ENDER_PEARL
+    heated: false
+    quality: 2
+    trait: ender_shift
+  nether_star:
+    name: 下界之星
+    color: "§f"
+    item: NETHER_STAR
+    heated: false
+    quality: 4
+    trait: star_light
+    # 【2026-12-05】服主要求：不再有额外属性槽（原 slot_bonus: 1 已删）。
+    # 属性槽扩容唯一途径 = 玄龙之冠（见 parts + generic-recipes）
+  turtle_scute:
+    name: 海龟鳞甲
+    color: "§a"
+    item: SCUTE
+    heated: false
+    quality: 2
+    effects:
+      - { type: armor, value: 3.0 }
+      - { type: move_speed, value: -0.03 }
+  shulker_shell:
+    name: 潜影壳
+    color: "§d"
+    item: SHULKER_SHELL
+    heated: false
+    quality: 2
+    trait: void_step
+  honeycomb:
+    name: 蜜脾
+    color: "§6"
+    item: HONEYCOMB
+    heated: false
+    quality: 1
+    trait: honey_guard
+    effects:
+      - { type: move_speed, value: -0.03 }
+  gunpowder:
+    name: 火药
+    color: "§7"
+    item: GUNPOWDER
+    heated: false
+    quality: 1
+    trait: blast_charge
+  feather:
+    name: 羽毛
+    color: "§f"
+    item: FEATHER
+    heated: false
+    quality: 0
+    trait: light_step
+  bone:
+    name: 骨头
+    color: "§f"
+    item: BONE
+    heated: false
+    quality: 0
+    effects:
+      - { type: thorns, value: 2.0 }
+  blue_ice:
+    name: 蓝冰
+    color: "§b"
+    item: BLUE_ICE
+    heated: false
+    quality: 2
+    trait: frost_guard
+  slime_ball:
+    name: 粘液球
+    color: "§a"
+    item: SLIME_BALL
+    heated: false
+    quality: 1
+    trait: slime_jump
+  # 【2026-12-09】粘液块：二段跳
+  slime_block:
+    name: 粘液块
+    color: "§a"
+    item: SLIME_BLOCK
+    heated: false
+    quality: 2
+    trait: double_jump
+  glowstone_dust:
+    name: 荧石粉
+    color: "§e"
+    item: GLOWSTONE_DUST
+    heated: false
+    quality: 1
+    trait: glow_mark
+  nautilus_shell:
+    name: 鹦鹉螺壳
+    color: "§3"
+    item: NAUTILUS_SHELL
+    heated: false
+    quality: 2
+    trait: tide_breath
+  heart_of_the_sea:
+    name: 海洋之心
+    color: "§b"
+    item: HEART_OF_THE_SEA
+    heated: false
+    quality: 4
+    # 雨天：潮涌能量 + 雨天伤害 +10%
+    traits: [tide_conduit, tide_rain]
+  amethyst_shard:
+    name: 紫水晶碎片
+    color: "§d"
+    item: AMETHYST_SHARD
+    heated: false
+    quality: 2
+    trait: crystal_wall
+  dragon_breath:
+    name: 龙息
+    color: "§5"
+    item: DRAGON_BREATH
+    heated: false
+    quality: 4
+    trait: dragon_breath
+    # 【2026-12-05】服主要求：不再有额外属性槽（原 slot_bonus: 1 已删）
+
+  # ---- 【2026-12-05】龙头：只当玄龙之冠的原料用，不镀层、不给属性 ----
+  dragon_head:
+    name: 龙头
+    color: "§5"
+    item: DRAGON_HEAD
+    heated: false
+    quality: 2
+    flat-bonus: false
+
+  # ---- 【2026-12-09】青金石：去魔石的原料。没有任何属性，也不许镀（no-infuse）----
+  lapis:
+    name: 青金石
+    color: "§9"
+    item: LAPIS_LAZULI
+    heated: false
+    quality: 1
+    no-infuse: true
+
+# ============================================================
+# 零件：每档一块板 + 合金锭
+# ============================================================
+parts:
+  iron_plate:
+    name: 铁板
+    color: "§7"
+    item: IRON_INGOT
+    material: iron
+  gold_plate:
+    name: 金板
+    color: "§e"
+    item: GOLD_INGOT
+    material: gold
+  diamond_plate:
+    name: 钻石板
+    color: "§b"
+    item: DIAMOND
+    material: diamond
+  netherite_plate:
+    name: 下界合金板
+    color: "§8"
+    item: NETHERITE_INGOT
+    material: netherite
+  alloy_ingot:
+    name: 合金锭
+    color: "§7"
+    item: NETHERITE_INGOT
+    material: alloy
+  alloy_plate:
+    name: 合金板
+    color: "§7"
+    item: NETHERITE_INGOT
+    material: alloy
+  # ---- 唯一的属性槽扩容零件（每件装备只能扩一次）----
+  dragon_crown:
+    name: 玄龙之冠
+    color: "§5"
+    item: DRAGON_HEAD
+    material: alloy
+  copper_plate:
+    name: 铜板
+    color: "§7"
+    item: COPPER_BLOCK
+    material: copper
+  stone_plate:
+    name: 石板
+    color: "§7"
+    item: STONE
+    material: stone
+  obsidian_plate:
+    name: 黑曜石板
+    color: "§7"
+    item: OBSIDIAN
+    material: obsidian
+  slime_plate:
+    name: 粘液块
+    color: "§7"
+    item: SLIME_BLOCK
+    material: slime_ball
+  cactus_plate:
+    name: 仙人掌片
+    color: "§7"
+    item: CACTUS
+    material: cactus
+  amethyst_plate:
+    name: 紫晶板
+    color: "§7"
+    item: AMETHYST_BLOCK
+    material: amethyst_shard
+  blue_ice_plate:
+    name: 蓝冰板
+    color: "§7"
+    item: PACKED_ICE
+    material: blue_ice
+  turtle_plate:
+    name: 龟甲板
+    color: "§7"
+    item: SCUTE
+    material: turtle_scute
+  flame_plate:
+    name: 烈焰板
+    color: "§7"
+    item: MAGMA_BLOCK
+    material: magma_cream
+  string_plate:
+    name: 丝线板
+    color: "§7"
+    item: WHITE_WOOL
+    material: string
+  # 【2026-12-05】轻行扣：敲在装备上，把那件装备的减速词条直接去掉
+
+  # 【2026-12-05】便携容器与护符
+  small_backpack:
+    name: 小背包
+    color: "§6"
+    item: CHEST
+    material: leather
+  large_backpack:
+    name: 大背包
+    color: "§a"
+    item: CHEST
+    material: leather
+  charm_slot:
+    name: 护符槽
+    color: "§d"
+    item: HOPPER
+    material: alloy
+  charm_guard:
+    name: 防护护符
+    color: "§e"
+    item: GLOWSTONE_DUST
+    material: gold
+  light_buckle:
+    name: 轻行扣
+    color: "§b"
+    item: IRON_NUGGET
+    material: iron
+  # 【2026-12-09】去魔石：洗掉除基底以外的灵材（附魔/NBT 不动）
+  dispel_stone:
+    name: 去魔石
+    color: "§b"
+    item: LAPIS_LAZULI
+    material: lapis
+
+# ============================================================
+# 成品：铁档是基准，别的档 = 基准 + tiers 里的加成
+# ============================================================
+gear:
+  sword:
+    name: 长剑
+    damage: 7.0
+    durability: 320
+    items:
+      iron: IRON_SWORD
+      gold: GOLDEN_SWORD
+      diamond: DIAMOND_SWORD
+      alloy: NETHERITE_SWORD
+      netherite: NETHERITE_SWORD
+      copper: GOLDEN_SWORD
+      stone: STONE_SWORD
+      obsidian: NETHERITE_SWORD
+      slime: IRON_SWORD
+      cactus: IRON_SWORD
+      amethyst: DIAMOND_SWORD
+      blue_ice: IRON_SWORD
+      turtle: IRON_SWORD
+      flame: GOLDEN_SWORD
+      string: IRON_SWORD
+  pickaxe:
+    name: 镐
+    damage: 5.0
+    durability: 320
+    items:
+      iron: IRON_PICKAXE
+      gold: GOLDEN_PICKAXE
+      diamond: DIAMOND_PICKAXE
+      alloy: NETHERITE_PICKAXE
+      netherite: NETHERITE_PICKAXE
+      copper: GOLDEN_PICKAXE
+      stone: STONE_PICKAXE
+      obsidian: NETHERITE_PICKAXE
+      slime: IRON_PICKAXE
+      cactus: IRON_PICKAXE
+      amethyst: DIAMOND_PICKAXE
+      blue_ice: IRON_PICKAXE
+      turtle: IRON_PICKAXE
+      flame: GOLDEN_PICKAXE
+      string: IRON_PICKAXE
+  helmet:
+    name: 头盔
+    armor: 3.0
+    toughness: 0.0
+    durability: 240
+    items:
+      iron: IRON_HELMET
+      gold: GOLDEN_HELMET
+      diamond: DIAMOND_HELMET
+      alloy: NETHERITE_HELMET
+      netherite: NETHERITE_HELMET
+      copper: GOLDEN_HELMET
+      stone: IRON_HELMET
+      obsidian: NETHERITE_HELMET
+      slime: LEATHER_HELMET
+      cactus: LEATHER_HELMET
+      amethyst: DIAMOND_HELMET
+      blue_ice: CHAINMAIL_HELMET
+      turtle: TURTLE_HELMET
+      flame: GOLDEN_HELMET
+      string: LEATHER_HELMET
+  chestplate:
+    name: 胸甲
+    armor: 6.0
+    toughness: 0.5
+    durability: 340
+    items:
+      iron: IRON_CHESTPLATE
+      gold: GOLDEN_CHESTPLATE
+      diamond: DIAMOND_CHESTPLATE
+      alloy: NETHERITE_CHESTPLATE
+      netherite: NETHERITE_CHESTPLATE
+      copper: GOLDEN_CHESTPLATE
+      stone: IRON_CHESTPLATE
+      obsidian: NETHERITE_CHESTPLATE
+      slime: LEATHER_CHESTPLATE
+      cactus: LEATHER_CHESTPLATE
+      amethyst: DIAMOND_CHESTPLATE
+      blue_ice: CHAINMAIL_CHESTPLATE
+      turtle: CHAINMAIL_CHESTPLATE
+      flame: GOLDEN_CHESTPLATE
+      string: LEATHER_CHESTPLATE
+  leggings:
+    name: 护腿
+    armor: 5.0
+    toughness: 0.0
+    durability: 300
+    items:
+      iron: IRON_LEGGINGS
+      gold: GOLDEN_LEGGINGS
+      diamond: DIAMOND_LEGGINGS
+      alloy: NETHERITE_LEGGINGS
+      netherite: NETHERITE_LEGGINGS
+      copper: GOLDEN_LEGGINGS
+      stone: IRON_LEGGINGS
+      obsidian: NETHERITE_LEGGINGS
+      slime: LEATHER_LEGGINGS
+      cactus: LEATHER_LEGGINGS
+      amethyst: DIAMOND_LEGGINGS
+      blue_ice: CHAINMAIL_LEGGINGS
+      turtle: CHAINMAIL_LEGGINGS
+      flame: GOLDEN_LEGGINGS
+      string: LEATHER_LEGGINGS
+  boots:
+    name: 靴子
+    armor: 2.0
+    toughness: 0.0
+    durability: 220
+    items:
+      iron: IRON_BOOTS
+      gold: GOLDEN_BOOTS
+      diamond: DIAMOND_BOOTS
+      alloy: NETHERITE_BOOTS
+      netherite: NETHERITE_BOOTS
+      copper: GOLDEN_BOOTS
+      stone: IRON_BOOTS
+      obsidian: NETHERITE_BOOTS
+      slime: LEATHER_BOOTS
+      cactus: LEATHER_BOOTS
+      amethyst: DIAMOND_BOOTS
+      blue_ice: CHAINMAIL_BOOTS
+      turtle: CHAINMAIL_BOOTS
+      flame: GOLDEN_BOOTS
+      string: LEATHER_BOOTS
+
+# ============================================================
+# 配方
+#   板 = 本档锭 ×3（逐档写，因为"锭"本身不一样）
+#   甲 / 剑 / 镐 = 万能模板（generic-recipes），按档位自动生成，不用逐档写
+# ============================================================
+recipes:
+  alloy_ingot:
+    output: { kind: part, id: alloy_ingot, tier: alloy }
+    need: ["mat:iron=2", "mat:carbon=1"]
+
+  # ---- 板（每档一块）----
+  iron_plate:
+    output: { kind: part, id: iron_plate, tier: iron }
+    need: ["mat:iron=3"]
+  gold_plate:
+    output: { kind: part, id: gold_plate, tier: gold }
+    need: ["mat:gold=3"]
+  diamond_plate:
+    output: { kind: part, id: diamond_plate, tier: diamond }
+    need: ["mat:diamond=3"]
+  alloy_plate:
+    output: { kind: part, id: alloy_plate, tier: alloy }
+    need: ["part:alloy_ingot=3"]
+  netherite_plate:
+    output: { kind: part, id: netherite_plate, tier: netherite }
+    need: ["mat:netherite=3"]
+
+  # ---- 锤子：铁砧上敲 = 3 铁板 + 1 木棍（工作台那个是 6 铁 + 1 木棍，走 Bukkit 配方）----
+  iron_hammer:
+    output: { kind: hammer, quality: 2 }
+    need: ["part:iron_plate=3", "mat:stick=1"]
+
+  # ---- 玄龙之冠：8 龙头围一圈 + 1 下界之星，是唯一能扩属性槽的东西 ----
+  dragon_crown:
+    output: { kind: part, id: dragon_crown, tier: alloy }
+    need: ["mat:dragon_head=8", "mat:nether_star=1"]
+
+  # ---- 【2026-12-05】新档位的板 ----
+  copper_plate:
+    output: { kind: part, id: copper_plate, tier: copper }
+    need: ["mat:copper=3"]
+  stone_plate:
+    output: { kind: part, id: stone_plate, tier: stone }
+    need: ["mat:stone=3"]
+  obsidian_plate:
+    output: { kind: part, id: obsidian_plate, tier: obsidian }
+    need: ["mat:obsidian=3"]
+  slime_plate:
+    output: { kind: part, id: slime_plate, tier: slime_ball }
+    need: ["mat:slime_ball=3"]
+  cactus_plate:
+    output: { kind: part, id: cactus_plate, tier: cactus }
+    need: ["mat:cactus=3"]
+  amethyst_plate:
+    output: { kind: part, id: amethyst_plate, tier: amethyst_shard }
+    need: ["mat:amethyst_shard=3"]
+  blue_ice_plate:
+    output: { kind: part, id: blue_ice_plate, tier: blue_ice }
+    need: ["mat:blue_ice=3"]
+  turtle_plate:
+    output: { kind: part, id: turtle_plate, tier: turtle_scute }
+    need: ["mat:turtle_scute=3"]
+  flame_plate:
+    output: { kind: part, id: flame_plate, tier: magma_cream }
+    need: ["mat:magma_cream=3"]
+  string_plate:
+    output: { kind: part, id: string_plate, tier: string }
+    need: ["mat:string=3"]
+
+
+  # ---- 【2026-12-05】背包 / 护符槽 / 护符 ----
+  small_backpack:
+    output: { kind: part, id: small_backpack, tier: iron }
+    need: ["mat:leather=2", "mat:string=1", "mat:iron=1"]
+  large_backpack:
+    output: { kind: part, id: large_backpack, tier: iron }
+    need: ["part:small_backpack=1", "mat:leather=2"]
+  charm_slot:
+    output: { kind: part, id: charm_slot, tier: alloy }
+    need: ["part:large_backpack=1", "part:alloy_plate=1"]
+  charm_guard:
+    output: { kind: part, id: charm_guard, tier: gold }
+    need: ["mat:glowstone_dust=1", "part:alloy_ingot=1"]
+  # ---- 轻行扣：2 铁 + 1 线 ----
+  light_buckle:
+    output: { kind: part, id: light_buckle, tier: iron }
+    need: ["mat:iron=2", "mat:string=1"]
+
+  # ---- 【2026-12-09】去魔石：3 青金石 + 2 紫水晶碎片 ----
+  dispel_stone:
+    output: { kind: part, id: dispel_stone, tier: iron }
+    need: ["mat:lapis=3", "mat:amethyst_shard=2"]
+
+# ============================================================
+# 万能「板 + 锭」模板：每个形状只写要几块板 / 几个锭 / 几根木棍
+#   五档 × 这 6 个形状 = 30 条配方，加载时自动生成
+#   以后加一档材质，只改 tiers 就行，配方不用再写 6 条
+# ============================================================
+generic-recipes:
+  boots:      { plates: 1, ingots: 0 }
+  helmet:     { plates: 1, ingots: 1 }
+  leggings:   { plates: 2, ingots: 0 }
+  chestplate: { plates: 2, ingots: 1 }
+  sword:      { ingots: 2, sticks: 1 }
+  pickaxe:    { ingots: 3, sticks: 2 }
